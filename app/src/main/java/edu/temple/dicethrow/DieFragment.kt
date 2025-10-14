@@ -46,12 +46,16 @@ class DieFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         if(rolledNumber == 0) rollDie()
-        else dieTextView.text = rolledNumber.toString()
+        else updateText(rolledNumber)
     }
 
     fun rollDie() {
         rolledNumber = Random.nextInt(dieSides)+1
-        dieTextView.text = rolledNumber.toString()
+        updateText(rolledNumber)
+    }
+
+    private fun updateText(value: Int){
+        dieTextView.text = value.toString()
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
