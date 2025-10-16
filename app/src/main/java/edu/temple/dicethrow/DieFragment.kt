@@ -6,31 +6,12 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
-import kotlin.random.Random
+import androidx.lifecycle.ViewModelProvider
 
 class DieFragment : Fragment() {
-
-    val DIESIDE = "sidenumber"
-    val ROLLEDNUMKEY = "rolled"
     lateinit var dieTextView: TextView
-
-    var dieSides: Int = 6
-    var rolledNumber: Int = 0
-
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-
-        savedInstanceState?.let{
-            it.getInt(ROLLEDNUMKEY).run{
-                rolledNumber = this
-            }
-        }
-
-        arguments?.let {
-            it.getInt(DIESIDE).run {
-                dieSides = this
-            }
-        }
+    private val dieViewModel: DieViewModel by lazy{
+        ViewModelProvider(requireActivity())[DieViewModel::class.java]
     }
 
     override fun onCreateView(
@@ -45,28 +26,13 @@ class DieFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        if(rolledNumber == 0) rollDie()
-        else updateText(rolledNumber)
-    }
 
-    fun rollDie() {
-        rolledNumber = Random.nextInt(dieSides)+1
-        updateText(rolledNumber)
-    }
-
-    private fun updateText(value: Int){
-        dieTextView.text = value.toString()
-    }
-
-    override fun onSaveInstanceState(outState: Bundle) {
-        super.onSaveInstanceState(outState)
-        outState.putInt(ROLLEDNUMKEY,rolledNumber)
-    }
-    companion object {
-        fun newInstance(sides: Int) = DieFragment().apply{
-            arguments = Bundle().apply{
-                putInt(DIESIDE,sides)
-            }
+        dieViewModel.getRollResult().observe(viewLifecycleOwner){
+            updateView(it)
         }
+    }
+
+    private fun updateView(value: Int){
+        dieTextView.text = value.toString()
     }
 }
